@@ -1,0 +1,7 @@
+<Solution>
+  <Configurations>
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Project Path="mimalloc-bench.vcxproj" Id="be7cc069-b2aa-4130-9137-fdc5bf47c8a1" />
+</Solution>
