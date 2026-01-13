@@ -33,4 +33,29 @@ static void recording_mimalloc(benchmark::State& state) {
 }
 BENCHMARK(recording_mimalloc);
 
-BENCHMARK_MAIN();
+int main(int argc, char** argv)
+{
+	// The "segment size" in mimalloc describes the block size for virtual memory allocations from the OS.
+	// This "global" segment then gets subdivided into thread-local segments from which user-allocations are served.
+	// The global segment size is 4/32MiB and the local is 32/64KiB for 32/64-bit systems respectively.
+	//
+	// Since Windows has no overcommit, and because traditionally the OS allocator
+	// is very conservative, this line simulates us allocating memory page-by-page.
+	//
+	// If mimalloc were to be used as the OS allocator, we would ideally add a 2nd version of
+	// `mi_option_eager_commit_delay` that sets a global segment allocation delay.
+	mi_option_set_enabled_default(mi_option_eager_commit, false);
+
+	benchmark::MaybeReenterWithoutASLR(argc, argv);
+	char arg0_default[] = "benchmark";
+	char* args_default = reinterpret_cast<char*>(arg0_default);
+	if (!argv) {
+		argc = 1;
+		argv = &args_default;
+	}
+	benchmark::Initialize(&argc, argv);
+	if (benchmark::ReportUnrecognizedArguments(argc, argv)) return 1;
+	benchmark::RunSpecifiedBenchmarks();
+	benchmark::Shutdown();
+	return 0;
+}
